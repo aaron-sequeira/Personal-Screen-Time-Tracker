@@ -48,9 +48,11 @@ DataCentricProgramming/
 
 ## 5. Data Collection
 
-The data is recorded by a screen-time tracker that I wrote myself (TODO: link to its code/repo).
-TODO: explain in 3–4 sentences how the tracker measures usage, when each day's row is
-created, and how the row gets into `data/daily_screen_time_extracted.csv`.
+The data comes from **Daily**, a Windows screen-time tracker I built myself: https://github.com/aaron-sequeira/Daily (Electron + TypeScript, everything stored locally on my PC).
+
+Daily runs in the background and records which app/window is in front, in roughly one-minute buckets that note whether there was keyboard or mouse input. At the end of each day it works out one summary row from those buckets (see the data dictionary for exactly how each number is calculated, with the source files in the Daily repo). That row is then added to `data/daily_screen_time_extracted.csv`.
+
+Using daily's report creation tool which i created for health monitoring i extracted the data from it and inserted into the database
 
 Recording period: 2026-10-24 to 2026-11-26 (34 days, one row per day).
 
@@ -64,14 +66,14 @@ TODO: add photos, e.g. `![Tracker running](photos/tracker.jpg)`
 |---|---|---|---|
 | date | TEXT (YYYY-MM-DD) | date | Calendar day the row covers |
 | device | TEXT | e.g. `Computer` | Device the tracker runs on |
-| screen_time_min | INTEGER | minutes, ≥ 0 | TODO: how the tracker counts screen time |
-| active_time_min | INTEGER | minutes, ≥ 0, ≤ screen time | TODO: what counts as "active" |
-| deep_work_min | INTEGER | minutes, ≥ 0 | TODO: what counts as deep work (0 on every day so far, explain why) |
-| app_switches | INTEGER | count, ≥ 0 | TODO: what counts as one switch |
-| breaks | INTEGER | count, ≥ 0 | TODO: how long idle before it counts as a break |
-| longest_session_min | INTEGER | minutes, ≥ 0 | Longest unbroken session of use |
-| health_score | INTEGER | 0–100 | TODO: how the score is calculated |
-| late_night_usage | TEXT | `Yes` / `No` | TODO: time cut-off for "late night" |
+| screen_time_min | INTEGER | minutes, ≥ 0 | Time an app window was in front, minus the Windows lock screen and any stretch of 10+ minutes with no keyboard/mouse input (`dayPieces` in `day/today.ts`) |
+| active_time_min | INTEGER | minutes, ≥ 0, ≤ screen time | Time in the one-minute buckets that had keyboard or mouse input (`isActiveSample` in `day/time.ts`) |
+| deep_work_min | INTEGER | minutes, ≥ 0 | Time in an unbroken work/learning episode of 25+ minutes with a low distraction score (`deepWorkSec` in `report/episodes.ts`). It needs Daily's optional on-device text classifier, which I did not turn on, so it is always 0. |
+| app_switches | INTEGER | count, ≥ 0 | Times I moved to a different app. Consecutive sessions of the same app don't count (`switchesBetween` in `coach/activity.ts`) |
+| breaks | INTEGER | count, ≥ 0 | Count of rest periods of 2+ minutes with no input (`computeHealth` in `day/health.ts`), plus any break-reminder screens I completed |
+| longest_session_min | INTEGER | minutes, ≥ 0 | Longest stretch of use without a 2+ minute break (`longestStretchSec` in `day/health.ts`) |
+| health_score | INTEGER | 0–100 | Daily's own formula: 100 − 5 per missed break (one is expected every 50 min active) − 10 per hour of unbroken use beyond 1 h − 15 if any late-night use − up to 20 for going over my daily goal (420 min), limited to 0–100 (`day/health.ts`) |
+| late_night_usage | TEXT | `Yes` / `No` | `Yes` if I had any active use between 23:00 (my wind-down time) and 05:00 (`isLateNight` in `day/time.ts`) |
 | day_type | TEXT | `Weekday` / `Weekend` | Derived from the date (Sat/Sun = Weekend) |
 | focus_rating | INTEGER (nullable) | 1–10 | My own rating of my focus that day; blank if not recorded |
 
@@ -111,7 +113,7 @@ The charts are stored in the charts folder.
 
 ## 10. Findings
 
-Numbers below are from the 34 recorded days. TODO: add your own interpretation under each one.
+Numbers below are from the 34 recorded days.
 
 ### Weekday vs Weekend
 
@@ -119,11 +121,15 @@ Weekdays averaged **557 min** (24 days) and weekends **537 min** (10 days), only
 
 ![Weekday vs weekend](charts/weekday_weekend.png)
 
+**What this means:** TODO
+
 ### App Switches
 
 App switches and screen time have a moderate positive correlation (**r = 0.54**). Days with more screen time also had more switching.
 
 ![App switches vs screen time](charts/app_switches.png)
+
+**What this means:** TODO
 
 ### Health Score
 
@@ -131,15 +137,21 @@ Screen time and health score have a strong negative correlation (**r = -0.67**).
 
 ![Screen time vs health score](charts/health_score.png)
 
+**What this means:** TODO
+
 ### Late-Night Usage
 
 28 of 34 days had late-night usage. Those days averaged **572 min** of screen time and a health score of **63.1**. The 6 days without it averaged **450 min** and **84.2**.
+
+**What this means:** TODO
 
 ### Overall
 
 Average screen time was **551 min (~9.2 h)** a day. The highest day was 2026-11-08 and the lowest was 2026-11-22.
 
 ![Daily screen time](charts/daily_screen_time.png)
+
+**What this means / what surprised me / limits of the data:** TODO
 
 ## 11. Interactive Application
 
@@ -153,13 +165,12 @@ The app (`src/main.py`) is a Tkinter GUI that lets users:
 
 Bad input, such as an invalid date, out-of-range values or a date that already has a record, shows an error message instead of crashing.
 
-TODO: add a screenshot of the GUI here.
+![Screen Time Tracker GUI](screenshots/Screenshot%202026-12-01%20221249.png)
 
 ### Screenshots
 
 ![Menu](screenshots/Screenshot%202026-11-27%20232312.png)
 ![Screenshot](screenshots/Screenshot%202026-11-27%20232509.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20232640.png)
 ![Screenshot](screenshots/Screenshot%202026-11-27%20232652.png)
 ![Screenshot](screenshots/Screenshot%202026-11-27%20233050.png)
 ![Screenshot](screenshots/Screenshot%202026-11-27%20233100.png)
@@ -187,18 +198,19 @@ Some variables may have limitations in their measurement or interpretation. Corr
 
 ## 14. Reflection
 
-TODO: write this yourself. Cover:
 - Was the data collection useful? Did the tracker work?
+The data collection was useful as it showed me how much screen time i had and what i could do to improve but mostly it was used to get real data from myself, it worked by creating a report everyday using a local ai model called qwen 3.5 8B which could only activate after my pc had free memory, meanwhile the data is being collected by the app using scripts running in the background.
 - Gaps and catch-up commits (e.g. no commits 2026-10-30 to 2026-11-07, data added late on 2026-11-26) and why
+So the gaps in commits is the result of me forgetting to commit on time but since the report is being created everyday i just added the data from those reports and commited it.
 - Why `deep_work_min` is always 0 and `focus_rating` was never filled in
-- Outliers (e.g. 2026-11-22 at 264 min)
+deep_work_min and focus_rating were colums included in the report but it seems that there is a bug during report generations that made it so that its either null or 0, i have added this to show that improvements can be made in data gathering.
+
 - What you would change next time
+I would improve the data collection process and automate it by making it add the data into the database so that i dont need to manually insert it.
 
 ## 15. What I Wrote vs What I Borrowed
 
-TODO: list what you wrote yourself, and link any tutorials, docs or code you used
-(e.g. pandas / matplotlib / sqlite3 documentation). Mention AI use per the Category 2 rules.
-
+I wrote the visuallizations, analysis and database scripts, I made ai write the GUI for the menu as writing gui's can be time heavy and take too long to design. 
 ## 16. Installation
 
 Clone the repository and install the required dependencies.
