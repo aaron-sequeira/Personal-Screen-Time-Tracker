@@ -50,15 +50,29 @@ DataCentricProgramming/
 
 The data comes from **Daily**, a Windows screen-time tracker I built myself: https://github.com/aaron-sequeira/Daily (Electron + TypeScript, everything stored locally on my PC).
 
-Daily runs in the background and records which app/window is in front, in roughly one-minute buckets that note whether there was keyboard or mouse input. At the end of each day it works out one summary row from those buckets (see the data dictionary for exactly how each number is calculated, with the source files in the Daily repo). That row is then added to `data/daily_screen_time_extracted.csv`.
+Daily runs in the background and records which app/window is in front, in roughly one-minute buckets that note whether there was keyboard or mouse input. From these buckets it works out each day's statistics (screen time, active time, app switches, breaks, health score and so on, see the data dictionary for how each is calculated, with the source files in the Daily repo). Every day it also writes a text report using a small on-device AI model. **The numbers in my CSV are the tracker's own measured statistics shown on the report's stat cards and Health check, not text written by the AI model.**
 
-Using daily's report creation tool which i created for health monitoring i extracted the data from it and inserted into the database
+I copy each day's numbers **by hand** from Daily's report screen into `data/daily_screen_time_extracted.csv`, commit it, and `src/database.py` then loads the CSV into SQLite.
 
 Recording period: 2026-10-24 to 2026-11-26 (34 days, one row per day).
 
 ### Photos of data collection
 
-TODO: add photos, e.g. `![Tracker running](photos/tracker.jpg)`
+Daily's Today screen, where the day's tracking is shown live:
+
+![Daily Today screen](screenshots/Screenshot%202026-11-27%20233050.png)
+
+Daily's daily report for 26-11-2026. The stat cards and Health check on this screen are where I read each day's numbers from (screen time, active time, deep work, app switches, breaks, health score):
+
+![Daily report screen](screenshots/Screenshot%202026-11-27%20233100.png)
+
+Daily's weekly insights screen:
+
+![Daily weekly insights](screenshots/Screenshot%202026-11-27%20233107.png)
+
+The CSV that I fill in by hand, one row per day:
+
+![The CSV file](screenshots/Screenshot%202026-11-27%20232509.png)
 
 ## 6. Data Dictionary
 
@@ -121,7 +135,8 @@ Weekdays averaged **557 min** (24 days) and weekends **537 min** (10 days), only
 
 ![Weekday vs weekend](charts/weekday_weekend.png)
 
-**What this means:** TODO
+**What this means:** 
+it means the time spent on weekdays is more than the weekends 
 
 ### App Switches
 
@@ -129,7 +144,8 @@ App switches and screen time have a moderate positive correlation (**r = 0.54**)
 
 ![App switches vs screen time](charts/app_switches.png)
 
-**What this means:** TODO
+**What this means:** 
+The lesser switches i make from app to app reduces my screen time, with the outlier being the one with the most app switches 2026-11-11 (1226 switches)
 
 ### Health Score
 
@@ -137,13 +153,15 @@ Screen time and health score have a strong negative correlation (**r = -0.67**).
 
 ![Screen time vs health score](charts/health_score.png)
 
-**What this means:** TODO
+**What this means:** 
+It means that i have been more on the medium side with not having too much screen time that affects my health but also having days where it does take a toll on my health, main causes of this is lack of drinking water or exercising.
 
 ### Late-Night Usage
 
 28 of 34 days had late-night usage. Those days averaged **572 min** of screen time and a health score of **63.1**. The 6 days without it averaged **450 min** and **84.2**.
 
-**What this means:** TODO
+**What this means:**
+This means that i have been doing more late night usage which tanked my health score by 21 percent, it also means that im healther when i dont spend late nights on my pc.
 
 ### Overall
 
@@ -151,7 +169,8 @@ Average screen time was **551 min (~9.2 h)** a day. The highest day was 2026-11-
 
 ![Daily screen time](charts/daily_screen_time.png)
 
-**What this means / what surprised me / limits of the data:** TODO
+**What this means / what surprised me / limits of the data:**
+This means that my current lifestyle is not healthy and needs to change, it surprised me that i have averaged 9.2 h a day which might be because i leave my computer on while im outside which could have resulted in the app counting it as screentime this also limits the apps capabilities where it does not know if im actually on the pc or not.
 
 ## 11. Interactive Application
 
@@ -167,14 +186,15 @@ Bad input, such as an invalid date, out-of-range values or a date that already h
 
 ![Screen Time Tracker GUI](screenshots/Screenshot%202026-12-01%20221249.png)
 
-### Screenshots
+### Loading and checking the database
 
-![Menu](screenshots/Screenshot%202026-11-27%20232312.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20232509.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20232652.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20233050.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20233100.png)
-![Screenshot](screenshots/Screenshot%202026-11-27%20233107.png)
+`database.py` and `tests.py` loading the 34 rows into SQLite (34 inserted, 0 skipped):
+
+![Loading the database](screenshots/Screenshot%202026-11-27%20232652.png)
+
+The same table also viewed in pgAdmin while I was checking the data:
+
+![pgAdmin view of the table](screenshots/Screenshot%202026-11-27%20232312.png)
 
 ## 12. Validation
 
@@ -210,7 +230,7 @@ I would improve the data collection process and automate it by making it add the
 
 ## 15. What I Wrote vs What I Borrowed
 
-I wrote the visuallizations, analysis and database scripts, I made ai write the GUI for the menu as writing gui's can be time heavy and take too long to design. 
+I wrote the visuallizations, analysis and database scripts, I made ai write the GUI for the menu as writing gui's can be time heavy and take too long to design. It also wrote the readme structure to make it look better on github.
 ## 16. Installation
 
 Clone the repository and install the required dependencies.
