@@ -1,3 +1,4 @@
+"""Pandas analysis of the screen-time table: statistics, comparisons and correlations."""
 
 import sqlite3
 import pandas as pd
@@ -8,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_FILE = PROJECT_ROOT / "database" / "screen_time.db"
 
 
-def load_data():
+def load_data() -> pd.DataFrame:
     """Load screen-time records from SQLite into pandas."""
 
     conn = sqlite3.connect(DB_FILE)
@@ -23,7 +24,7 @@ def load_data():
     return df
 
 
-def basic_statistics(df):
+def basic_statistics(df: pd.DataFrame) -> None:
     """Display general statistics about screen time."""
 
     print("\n===== BASIC STATISTICS =====")
@@ -53,7 +54,7 @@ def basic_statistics(df):
     )
 
 
-def compare_day_types(df):
+def compare_day_types(df: pd.DataFrame) -> None:
     """Compare screen time on weekdays and weekends."""
 
     print("\n===== WEEKDAY VS WEEKEND =====")
@@ -65,7 +66,7 @@ def compare_day_types(df):
     print(comparison.round(2))
 
 
-def highest_lowest_days(df):
+def highest_lowest_days(df: pd.DataFrame) -> None:
     """Find the days with the highest and lowest screen time."""
 
     print("\n===== HIGHEST AND LOWEST SCREEN TIME =====")
@@ -90,7 +91,7 @@ def highest_lowest_days(df):
     )
 
 
-def app_switch_analysis(df):
+def app_switch_analysis(df: pd.DataFrame) -> None:
     """Examine the relationship between app switches and screen time."""
 
     print("\n===== APP SWITCH ANALYSIS =====")
@@ -111,7 +112,7 @@ def app_switch_analysis(df):
         print("There is no linear correlation.")
 
 
-def late_night_analysis(df):
+def late_night_analysis(df: pd.DataFrame) -> None:
     """Compare screen time for late-night and non-late-night days."""
 
     print("\n===== LATE NIGHT USAGE =====")
@@ -123,7 +124,8 @@ def late_night_analysis(df):
     print(comparison.round(2))
 
 
-def main():
+def main() -> None:
+    """Run every step of this script in order."""
 
     df = load_data()
 

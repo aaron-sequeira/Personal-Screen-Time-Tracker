@@ -2,5 +2,4 @@ __pycache__/
 *.py[cod]
 .venv/
 data/*.db
-charts/
 .DS_Store

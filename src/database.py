@@ -1,3 +1,4 @@
+"""Create the SQLite database and load the validated CSV rows into it."""
 
 import sqlite3
 import csv
@@ -10,7 +11,7 @@ CSV_FILE = PROJECT_ROOT / "data" / "daily_screen_time_extracted.csv"
 DB_FILE = PROJECT_ROOT / "database" / "screen_time.db"
 
 
-def create_database():
+def create_database() -> None:
     """Create the database and screen_time table."""
 
     DB_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +42,7 @@ def create_database():
     print("Database and table created successfully!")
 
 
-def validate_record(row):
+def validate_record(row: dict[str, str]) -> bool:
     """Check if a CSV record contains valid values."""
 
     try:
@@ -87,7 +88,7 @@ def validate_record(row):
         return False
 
 
-def load_csv():
+def load_csv() -> None:
     """Load valid CSV records into the database."""
 
     if not CSV_FILE.exists():

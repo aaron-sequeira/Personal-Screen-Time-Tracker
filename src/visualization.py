@@ -1,3 +1,4 @@
+"""Matplotlib charts of the screen-time data, saved to the charts/ folder."""
 
 import sqlite3
 import pandas as pd
@@ -12,7 +13,8 @@ CHARTS_DIR = PROJECT_ROOT / "charts"
 CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def load_data():
+def load_data() -> pd.DataFrame:
+    """Load screen-time records from SQLite into a DataFrame with parsed dates."""
     conn = sqlite3.connect(DB_FILE)
 
     df = pd.read_sql_query(
@@ -27,7 +29,8 @@ def load_data():
     return df
 
 
-def daily_screen_time(df):
+def daily_screen_time(df: pd.DataFrame) -> None:
+    """Line chart of screen time over time."""
     plt.figure(figsize=(12, 6))
 
     plt.plot(
@@ -46,7 +49,8 @@ def daily_screen_time(df):
     plt.show()
 
 
-def weekday_weekend(df):
+def weekday_weekend(df: pd.DataFrame) -> None:
+    """Bar chart of average screen time on weekdays vs weekends."""
     average = df.groupby("day_type")["screen_time_min"].mean()
 
     plt.figure(figsize=(8, 5))
@@ -63,7 +67,8 @@ def weekday_weekend(df):
     plt.show()
 
 
-def app_switches_chart(df):
+def app_switches_chart(df: pd.DataFrame) -> None:
+    """Scatter plot of app switches against screen time."""
     plt.figure(figsize=(8, 5))
 
     plt.scatter(
@@ -80,7 +85,8 @@ def app_switches_chart(df):
     plt.show()
 
 
-def health_score_chart(df):
+def health_score_chart(df: pd.DataFrame) -> None:
+    """Scatter plot of screen time against health score."""
     plt.figure(figsize=(8, 5))
 
     plt.scatter(
@@ -97,7 +103,8 @@ def health_score_chart(df):
     plt.show()
 
 
-def main():
+def main() -> None:
+    """Run every step of this script in order."""
     df = load_data()
 
     if df.empty:

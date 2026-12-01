@@ -1,3 +1,4 @@
+"""Quick check that the database loaded: prints the row count and key columns."""
 
 import sqlite3
 from pathlib import Path
@@ -6,7 +7,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DB_FILE = PROJECT_ROOT / "database" / "screen_time.db"
 
 
-def test_database():
+def test_database() -> None:
+    """Print the record count and each day's screen time and health score."""
 
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
