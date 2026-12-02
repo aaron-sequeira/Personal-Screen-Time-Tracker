@@ -10,7 +10,7 @@ from tkinter import messagebox, ttk
 import pandas as pd
 
 import visualization
-from database import DB_FILE, validate_record
+from database import DB_FILE, validation_error
 
 # Filtered charts from the GUI go to a temp folder, so they never overwrite
 # the full-data charts in charts/ that the README shows.
@@ -123,7 +123,7 @@ class App(tk.Tk):
             self.refresh()
 
     def add_row(self) -> None:
-        """Open a form to add a new record, validated with database.validate_record."""
+        """Open a form to add a new record, validated with database.validation_error."""
         form = tk.Toplevel(self)
         form.title("Add record")
         entries: dict[str, tk.Entry] = {}
@@ -135,6 +135,7 @@ class App(tk.Tk):
             entries[col] = entry
         entries["date"].insert(0, datetime.now().strftime("%Y-%m-%d"))
         entries["device"].insert(0, "Computer")
+        entries["deep_work_min"].insert(0, "0")  # Daily always reports 0 for this column
 
         def save() -> None:
             row = {col: e.get().strip() for col, e in entries.items()}
@@ -146,11 +147,9 @@ class App(tk.Tk):
                 return
             row["day_type"] = "Weekend" if weekend else "Weekday"
 
-            if not row["device"] or not validate_record(row):
-                messagebox.showerror("Invalid", (
-                    "Check your values:\n- numbers must be whole and not negative\n"
-                    "- health score 0-100\n- late night Yes/No\n- focus rating 1-10 or blank"
-                ), parent=form)
+            problem = "device cannot be blank" if not row["device"] else validation_error(row)
+            if problem:
+                messagebox.showerror("Invalid", problem, parent=form)
                 return
 
             values = [row[c] if row[c] != "" else None for c in COLUMNS]

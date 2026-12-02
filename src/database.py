@@ -2,6 +2,7 @@
 
 import sqlite3
 import csv
+from datetime import datetime
 from pathlib import Path
 
 # Find the project root folder
@@ -42,50 +43,48 @@ def create_database() -> None:
     print("Database and table created successfully!")
 
 
+def validation_error(row: dict[str, str]) -> str | None:
+    """Return a message saying what is wrong with a record, or None if it is valid."""
+
+    try:
+        datetime.strptime(row["date"], "%Y-%m-%d")
+    except (ValueError, KeyError):
+        return "date must be YYYY-MM-DD"
+
+    numeric_fields = [
+        "screen_time_min", "active_time_min", "deep_work_min",
+        "app_switches", "breaks", "longest_session_min", "health_score",
+    ]
+    for field in numeric_fields:
+        try:
+            value = int(row[field])
+        except (ValueError, KeyError):
+            return f"{field} must be a whole number (not blank or text)"
+        if value < 0:
+            return f"{field} cannot be negative"
+
+    if int(row["health_score"]) > 100:
+        return "health_score must be 0-100"
+    if row.get("late_night_usage") not in ["Yes", "No"]:
+        return "late_night_usage must be Yes or No"
+    if row.get("day_type") not in ["Weekday", "Weekend"]:
+        return "day_type must be Weekday or Weekend"
+
+    if row.get("focus_rating", "") != "":
+        try:
+            focus = int(row["focus_rating"])
+        except ValueError:
+            return "focus_rating must be 1-10 or blank"
+        if not 1 <= focus <= 10:
+            return "focus_rating must be 1-10 or blank"
+
+    return None
+
+
 def validate_record(row: dict[str, str]) -> bool:
     """Check if a CSV record contains valid values."""
 
-    try:
-        # Validate date format
-        from datetime import datetime
-        datetime.strptime(row["date"], "%Y-%m-%d")
-
-        # Validate numeric fields
-        numeric_fields = [
-            "screen_time_min",
-            "active_time_min",
-            "deep_work_min",
-            "app_switches",
-            "breaks",
-            "longest_session_min",
-            "health_score"
-        ]
-
-        for field in numeric_fields:
-            value = int(row[field])
-
-            if value < 0:
-                return False
-
-        if int(row["health_score"]) > 100:
-            return False
-
-        if row["late_night_usage"] not in ["Yes", "No"]:
-            return False
-
-        if row["day_type"] not in ["Weekday", "Weekend"]:
-            return False
-
-        if row["focus_rating"] != "":
-            focus = int(row["focus_rating"])
-
-            if focus < 1 or focus > 10:
-                return False
-
-        return True
-
-    except (ValueError, KeyError):
-        return False
+    return validation_error(row) is None
 
 
 def load_csv() -> None:
